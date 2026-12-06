@@ -33,9 +33,16 @@ export const tradeOptionToProposal = (trade_option, purchase_reference) =>
         if (trade_option.secondBarrierOffset !== undefined) {
             proposal.barrier2 = trade_option.secondBarrierOffset;
         }
-        if (['MULTUP', 'MULTDOWN'].includes(type)) {
-            proposal.duration = undefined;
-            proposal.duration_unit = undefined;
+        
+if (['MULTUP', 'MULTDOWN', 'ACCU'].includes(type)) {
+    proposal.duration = undefined;
+    proposal.duration_unit = undefined;
+}
+
+if (type === 'ACCU') {
+    proposal.growth_rate = trade_option.growth_rate;
+}
+
         }
         if (!isEmptyObject(trade_option.limit_order)) {
             proposal.limit_order = trade_option.limit_order;
