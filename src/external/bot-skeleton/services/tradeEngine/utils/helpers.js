@@ -40,7 +40,9 @@ if (['MULTUP', 'MULTDOWN', 'ACCU'].includes(type)) {
 }
 
 if (type === 'ACCU') {
+if (type === 'ACCU') {
     proposal.growth_rate = trade_option.growth_rate;
+}
 }
 
         }
