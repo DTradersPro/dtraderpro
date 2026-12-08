@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DTraderPro - Login to Deriv</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#070d1f;color:#fff}
+.top{background:#fff;color:#000;padding:10px;display:flex;justify-content:space-between;align-items:center}
+.top b{font-size:22px}.top b span{color:#ff0000}
+.top button{padding:8px 10px;border-radius:8px;border:1px solid #ff0000;background:#fff;color:#ff0000;cursor:pointer;font-weight:bold}
+.top button.blue{background:#ff0000;color:#fff}
+.ticker{display:flex;gap:8px;overflow-x:auto;padding:10px;background:#0f1e45;white-space:nowrap}
+.ticker div{background:#162a5e;padding:10px 14px;border-radius:12px;min-width:160px}
+.nav{display:flex;gap:8px;overflow-x:auto;padding:10px;background:#fff;color:#000;white-space:nowrap}
+.nav div{padding:8px 14px;border-radius:20px;background:#f1f1f1;cursor:pointer}
+.nav div.active{background:#ffe0e0;color:#d60000;font-weight:bold}
+.hero{text-align:center;padding:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 12px}
+.card{background:#12204a;border:1px solid #1e3a7a;border-radius:16px;padding:16px;cursor:pointer}
+.box{background:#12204a;border-radius:14px;padding:14px;margin:12px}
+input,select{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #333;background:#070d1f;color:#fff}
+.btn{width:100%;padding:13px;border:none;border-radius:10px;background:#00c853;color:#fff;font-weight:bold;cursor:pointer;margin-top:8px}
+.btn.red{background:#ff3b30}.btn.blue{background:#ff0000}.btn.dark{background:#1e3a7a}
+.hidden{display:none}
+#log,#botLog{height:130px;overflow:auto;background:#000;padding:10px;font-size:12px;border-radius:10px;margin-top:10px}
+</style>
+</head>
+<body>
+
+<div class="top"><b>DTrader<span>Pro</span></b><div><span id="userInfo" style="font-size:13px;font-weight:bold"></span> <button id="loginBtn" onclick="derivLogin()">Log in to Deriv</button> <button class="blue" onclick="derivLogin()">Sign up</button> <button id="logoutBtn" class="hidden" onclick="derivLogout()" style="background:#333;color:#fff;border-color:#333">Log out</button></div></div>
+
+<div style="text-align:center;background:#00c853;padding:8px;font-weight:bold">● LIVE RUNNING MARKET</div>
+<div class="ticker">
+<div><small>Volatility 100 (1s)</small><b id="p_R_100">Connecting...</b><span id="d_R_100">--</span></div>
+<div><small>Volatility 50</small><b id="p_R_50">--</b><span id="d_R_50">--</span></div>
+<div><small>Volatility 75</small><b id="p_R_75">--</b><span id="d_R_75">--</span></div>
+<div><small>Volatility 25</small><b id="p_R_25">--</b><span id="d_R_25">--</span></div>
+</div>
+
+<div class="nav"><div class="active" onclick="showPage('dashboard',this)">🏠 Dashboard</div><div onclick="showPage('login',this)">🔐 Login to Deriv</div><div onclick="showPage('botbuilder',this)">🤖 Bot Builder</div><div onclick="showPage('botstore',this)">🛒 Bot Store</div><div onclick="showPage('manual',this)">📈 Manual Trader</div><div onclick="showPage('market',this)">📈 Running Market</div><div onclick="showPage('charts',this)">📊 Charts</div><div onclick="showPage('risk',this)">🛡️ Risk Calculator</div></div>
+
+<div id="dashboard" class="page">
+<div class="hero"><h1 id="greeting">Welcome to DTraderPro</h1><p>Login: <b id="loginStatus">Not logged in</b></p><p>Balance: <b id="balance">--</b> | Account: <b id="accountId">--</b> | R_100: <b id="price">--</b> | Last Digit: <b id="lastDigit" style="background:#00aaff;padding:4px 12px;border-radius:50%">--</b> 👉 LAST DIGIT 👉</p><button class="btn blue" style="max-width:300px" onclick="derivLogin()">🔐 Log in to Deriv to Trade</button></div>
+<div class="grid">
+<div class="card" onclick="showPage('botbuilder')"><h3>🤖 Bot Builder</h3><p>With Stop Loss & Take Profit</p></div>
+<div class="card" onclick="showPage('botstore')"><h3>👑 Bot Store</h3><p>4 ready bots</p></div>
+<div class="card" onclick="showPage('manual')"><h3>📈 Manual Trader</h3><p>Rise / Fall / Digits</p></div>
+<div class="card" onclick="showPage('market')"><h3>📈 Running Market</h3><p>Live prices</p></div>
+</div>
+<div class="box"><h3>📊 Live Chart - R_100</h3><canvas id="chart" width="340" height="180" style="width:100%;background:#000;border-radius:10px"></canvas></div>
+</div>
+
+<div id="login" class="page hidden"><div class="box"><h2>🔐 Log in to Deriv - DTraderPro</h2><p style="color:#aaa">This is the safe way. You log in on Deriv's own website, not on our site. We never see your password.</p>
+<button class="btn blue" onclick="derivLogin()">🔐 Log in with Deriv Account</button>
+<button class="btn" onclick="derivLogin()">🆕 Create Deriv Account</button>
+<p style="text-align:center;margin:12px 0">--- OR use API Token (Demo) ---</p>
+<input id="token" type="password" placeholder="Paste API Token (Demo only)"><button class="btn dark" onclick="connectWithToken()">Connect With API Token</button>
+<p style="margin-top:10px">Status: <b id="loginDetail">Not logged in</b></p>
+<div id="log">Log...</div>
+<button class="btn red" onclick="derivLogout()">Log Out</button>
+</div></div>
+
+<div id="botbuilder" class="page hidden"><div class="box"><h2>🤖 Bot Builder - Stop Loss & Take Profit</h2>
+<label>Market</label><select id="symbol"><option value="R_100">Volatility 100 (1s)</option><option value="R_50">Volatility 50</option><option value="R_75">Volatility 75</option></select>
+<label>Trade Type</label><select id="contract"><option value="CALL">Rise</option><option value="PUT">Fall</option><option value="DIGITMATCH">Digits Matches</option><option value="DIGITDIFF">Digits Differs</option><option value="DIGITEVEN">Digits Even</option><option value="DIGITODD">Digits Odd</option></select>
+<label>Stake ($)</label><input id="stake" type="number" value="1"><label>Duration (ticks)</label><input id="duration" type="number" value="5"><label>Prediction 0-9</label><input id="prediction" type="number" value="5" min="0" max="9">
+<label>Martingale</label><select id="martingale"><option value="1">Flat</option><option value="2">x2 After Loss</option></select>
+<label style="color:#ff4d4d">🛑 STOP LOSS ($)</label><input id="stoploss" type="number" value="20">
+<label style="color:#00ff88">🎯 TAKE PROFIT ($)</label><input id="takeprofit" type="number" value="20">
+<button class="btn" onclick="startBot()">▶ Start Bot</button><button class="btn red" onclick="stopBot()">■ Stop Bot</button>
+<p>Status: <b id="botStatus">Stopped</b> | Wins: <b id="wins">0</b> | Losses: <b id="losses">0</b> | Profit: <b id="profit">$0</b></p><div id="botLog">Bot log...</div></div></div>
+
+<div id="botstore" class="page hidden"><div class="box"><h3>1. Safe Rise/Fall</h3><button class="btn" onclick="loadBot('CALL',1,1,20,20)">Load</button></div><div class="box"><h3>2. Digit Hunter x2</h3><button class="btn" onclick="loadBot('DIGITMATCH',1,2,30,30)">Load</button></div></div>
+<div id="manual" class="page hidden"><div class="box"><h2>📈 Manual Trader</h2><p>Market: <b id="currentMarket">R_100</b> | Price: <b id="mPrice">--</b></p><p>Last Digit: <b id="mDigit" style="font-size:28px;background:#00aaff;padding:6px 14px;border-radius:50%">--</b> 👉 LAST DIGIT 👉</p><br><label>Stake</label><input id="mStake" type="number" value="1"><button class="btn" onclick="manualTrade('CALL')">🟢 Rise</button><button class="btn red" onclick="manualTrade('PUT')">🔴 Fall</button><div id="manualLog">Ready...</div></div></div>
+<div id="market" class="page hidden"><div class="box"><h2>📈 Running Market</h2><p>R_100: <b id="m_R_100">--</b> | R_50: <b id="m_R_50">--</b> | R_75: <b id="m_R_75">--</b></p></div></div>
+<div id="charts" class="page hidden"><div class="box"><h2>📊 Chart</h2><canvas id="chart2" width="340" height="200" style="width:100%;background:#000;border-radius:10px"></canvas></div></div>
+<div id="risk" class="page hidden"><div class="box"><h2>🛡️ Risk Calculator</h2><label>Balance</label><input id="bal" type="number" value="100"><label>Risk %</label><input id="riskPct" type="number" value="2"><button class="btn blue" onclick="calcRisk()">Calculate</button><p id="riskOut"></p></div></div>
+
+<script>
+// ======== CHANGE THIS TO YOUR APP ID FROM api.deriv.com ========
+const APP_ID = 1089; // <-- Change 1089 to YOUR App ID, e.g. 12345
+const REDIRECT_URL = window.location.origin + window.location.pathname;
+// ===============================================================
+let ws=null,ticks=[],botRunning=false,wins=0,losses=0,profit=0,currentStake=1,lastPrices={},myToken="";
+const SYMBOLS=["R_100","R_50","R_75","R_25"];
+function showPage(id,el){document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');if(el){document.querySelectorAll('.nav div').forEach(d=>d.classList.remove('active'));el.classList.add('active');}window.scrollTo(0,0);}
+function logMsg(m){const e=document.getElementById('log');if(e)e.innerHTML+="<br>"+m;}
+// ===== DERIV OAUTH LOGIN =====
+function derivLogin(){
+  // Go to Deriv's own login page - safe, we never see password
+  const url = "https://oauth.deriv.com/oauth2/authorize?app_id=" + APP_ID + "&l=en&brand=deriv&redirect_uri=" + encodeURIComponent(REDIRECT_URL);
+  window.location.href = url;
+}
+function derivLogout(){
+  localStorage.removeItem("deriv_token");
+  localStorage.removeItem("deriv_account");
+  myToken=""; document.getElementById('loginStatus').textContent="Not logged in";
+  document.getElementById('loginDetail').textContent="Not logged in";
+  document.getElementById('balance').textContent="--"; document.getElementById('accountId').textContent="--";
+  document.getElementById('userInfo').textContent=""; document.getElementById('loginBtn').classList.remove('hidden');
+  document.getElementById('logoutBtn').classList.add('hidden');
+  alert("Logged out"); window.location.href = REDIRECT_URL.split('?')[0];
+}
+function checkDerivLogin(){
+  // Deriv returns: ?token1=xxx&acct1=CR123&token2=yyy&acct2=VRTC...
+  const params = new URLSearchParams(window.location.search);
+  const token1 = params.get("token1");
+  const acct1 = params.get("acct1");
+  if(token1){
+    myToken = token1;
+    localStorage.setItem("deriv_token", token1);
+    localStorage.setItem("deriv_account", acct1||"");
+    document.getElementById('loginStatus').textContent = "Logged in as " + (acct1||"");
+    document.getElementById('loginDetail').textContent = "Logged in as " + (acct1||"") + " ✓";
+    document.getElementById('accountId').textContent = acct1||"";
+    document.getElementById('userInfo').textContent = "👤 " + (acct1||"");
+    document.getElementById('loginBtn').classList.add('hidden');
+    document.getElementById('logoutBtn').classList.remove('hidden');
+    // Clean URL so token not visible
+    window.history.replaceState({}, document.title, REDIRECT_URL);
+    logMsg("Logged in via Deriv OAuth: " + acct1);
+    if(ws && ws.readyState===1) ws.send(JSON.stringify({authorize: token1}));
+    return true;
+  }
+  // Restore from storage
+  const saved = localStorage.getItem("deriv_token");
+  if(saved){ myToken=saved; document.getElementById('loginStatus').textContent="Restored: "+localStorage.getItem("deriv_account"); document.getElementById('loginDetail').textContent="Restored login ✓"; document.getElementById('userInfo').textContent="👤 "+localStorage.getItem("deriv_account"); document.getElementById('loginBtn').classList.add('hidden'); document.getElementById('logoutBtn').classList.remove('hidden'); }
+  return false;
+}
+function connectWithToken(){ const t=document.getElementById('token').value.trim(); if(!t){alert("Paste token");return;} myToken=t; localStorage.setItem("deriv_token",t); if(ws) ws.send(JSON.stringify({authorize:t})); alert("Token sent!"); }
+// ===== MARKET + TRADING =====
+function connectMarket(){
+  ws=new WebSocket('wss://ws.derivws.com/websockets/v3?app_id='+APP_ID);
+  ws.onopen=function(){ logMsg("Market Connected ✓"); if(myToken) ws.send(JSON.stringify({authorize:myToken})); SYMBOLS.forEach(s=>{ws.send(JSON.stringify({ticks:s,subscribe:1}));}); };
+  ws.onmessage=function(e){ try{ const d=JSON.parse(e.data);
+    if(d.authorize){ document.getElementById('balance').textContent=d.authorize.balance+" "+d.authorize.currency; document.getElementById('accountId').textContent=d.authorize.loginid; logMsg("Authorized: "+d.authorize.loginid+" Balance: "+d.authorize.balance); }
+    if(d.tick){ const sym=d.tick.symbol; const q=d.tick.quote; const last=String(q).slice(-1); const prev=lastPrices[sym]||q; lastPrices[sym]=q; const pe=document.getElementById('p_'+sym); if(pe)pe.textContent=q; const de=document.getElementById('d_'+sym); if(de){de.textContent=(q>prev?"▲ UP":"▼ DOWN"); de.className=q>prev?"up":"down";} const me=document.getElementById('m_'+sym); if(me)me.textContent=q; if(sym==="R_100"){ document.getElementById('price').textContent=q; document.getElementById('mPrice').textContent=q; document.getElementById('lastDigit').textContent=last; document.getElementById('mDigit').textContent=last; ticks.push(q); if(ticks.length>60)ticks.shift(); drawChart(); } }
+    if(d.buy){ logMsg("Bought: "+d.buy.longcode); }
+    if(d.proposal_open_contract){ const c=d.proposal_open_contract; if(c.is_sold){ const p=parseFloat(c.profit); profit+=p; if(p>0)wins++; else losses++; document.getElementById('wins').textContent=wins; document.getElementById('losses').textContent=losses; document.getElementById('profit').textContent="$"+profit.toFixed(2); document.getElementById('botLog').innerHTML+="<br>Result: $"+p.toFixed(2)+" Total: $"+profit.toFixed(2); const sl=parseFloat(document.getElementById('stoploss').value||20); const tp=parseFloat(document.getElementById('takeprofit').value||20); if(profit<=-sl){stopBot();alert("🛑 STOP LOSS HIT!");return;} if(profit>=tp){stopBot();alert("🎯 TAKE PROFIT HIT!");return;} if(botRunning){handleMartingale(p); setTimeout(doOneTrade,1000);} } }
+  }catch(err){console.log(err);} };
+  ws.onclose=function(){ setTimeout(connectMarket,2000); };
+}
+function drawChart(){ ["chart","chart2"].forEach(id=>{ const c=document.getElementById(id); if(!c)return; const ctx=c.getContext('2d'); ctx.clearRect(0,0,c.width,c.height); if(ticks.length<2)return; ctx.beginPath(); ctx.strokeStyle="#00ff88"; ctx.lineWidth=2; const min=Math.min(...ticks),max=Math.max(...ticks); ticks.forEach((v,i)=>{ const x=i/(ticks.length-1)*c.width; const y=c.height-((v-min)/((max-min)||1))*c.height; if(i===0)ctx.moveTo(x,y); else ctx.lineTo(x,y); }); ctx.stroke(); }); }
+function calcRisk(){ const b=parseFloat(document.getElementById('bal').value||0); const r=parseFloat(document.getElementById('riskPct').value||0); document.getElementById('riskOut').textContent="Stake: $"+(b*r/100).toFixed(2); }
+function loadBot(type,stake,mart,sl,tp){ document.getElementById('contract').value=type; document.getElementById('stake').value=stake; document.getElementById('martingale').value=mart; document.getElementById('stoploss').value=sl; document.getElementById('takeprofit').value=tp; showPage('botbuilder'); alert("Bot loaded!"); }
+function startBot(){ if(!myToken){ alert("Please Log in to Deriv first! Tap Log in to Deriv."); showPage('login'); return; } if(!ws||ws.readyState!==1){alert("Market connecting...");return;} botRunning=true; currentStake=parseFloat(document.getElementById('stake').value||1); document.getElementById('botStatus').textContent="Running..."; doOneTrade(); }
+function stopBot(){ botRunning=false; document.getElementById('botStatus').textContent="Stopped"; }
+function handleMartingale(p){ const m=parseFloat(document.getElementById('martingale').value||1); if(p<0) currentStake=currentStake*m; else currentStake=parseFloat(document.getElementById('stake').value||1); }
+function doOneTrade(){ if(!botRunning)return; const contract=document.getElementById('contract').value; const pred=document.getElementById('prediction').value; const dur=document.getElementById('duration').value; const req={buy:1,price:currentStake,parameters:{amount:currentStake,basis:"stake",contract_type:contract,currency:"USD",duration:dur,duration_unit:"t",symbol:document.getElementById('symbol').value}}; if(contract.includes("DIGIT")) req.parameters.barrier=pred; ws.send(JSON.stringify(req)); document.getElementById('botLog').innerHTML+="<br>Buying "+contract+" $"+currentStake; ws.send(JSON.stringify({proposal_open_contract:1,subscribe:1})); }
+function manualTrade(dir){ if(!myToken){ alert("Log in to Deriv first!"); showPage('login'); return; } const stake=parseFloat(document.getElementById('mStake').value||1); ws.send(JSON.stringify({buy:1,price:stake,parameters:{amount:stake,basis:"stake",contract_type:dir,currency:"USD",duration:5,duration_unit:"t",symbol:"R_100"}})); document.getElementById('manualLog').textContent="Buying "+dir+" $"+stake+"..."; }
+const h=new Date().getHours(); document.getElementById('greeting').textContent=h<12?"Good Morning - DTraderPro":h<18?"Good Afternoon - DTraderPro":"Good Evening - DTraderPro";
+checkDerivLogin();
+connectMarket();
+</script>
+</body>
+</html>
